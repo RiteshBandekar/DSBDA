@@ -1,0 +1,62 @@
+# Step 1: Import libraries
+import nltk
+import pandas as pd
+from nltk.tokenize import word_tokenize
+from nltk.tag import pos_tag
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+# Step 2: Download required resources (run once)
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('averaged_perceptron_tagger_eng')
+nltk.download('stopwords')
+nltk.download('wordnet')
+
+# Step 3: Input text
+text = """
+Natural Language Processing enables computers to understand human language.
+Machine learning models are trained on large datasets to perform various tasks.
+Deep learning has revolutionized the field of artificial intelligence.
+"""
+
+# Step 4: Tokenization
+tokens = word_tokenize(text.lower())
+print("Tokens:\n", tokens)
+
+# Step 5: POS Tagging
+print("\nPOS Tags:\n", pos_tag(tokens))
+
+# Step 6: Remove Stopwords
+stop_words = set(stopwords.words('english'))
+filtered = [w for w in tokens if w.isalnum() and w not in stop_words]
+print("\nFiltered Words:\n", filtered)
+
+# Step 7: Stemming
+stemmer = PorterStemmer()
+stemmed = [stemmer.stem(w) for w in filtered]
+print("\nStemmed Words:\n", stemmed)
+
+# Step 8: Lemmatization
+lemmatizer = WordNetLemmatizer()
+lemmatized = [lemmatizer.lemmatize(w) for w in filtered]
+print("\nLemmatized Words:\n", lemmatized)
+
+# Step 9: TF-IDF
+docs = [
+    "Natural Language Processing enables computers to understand human language.",
+    "Machine learning models are trained on large datasets to perform various tasks.",
+    "Deep learning has revolutionized the field of artificial intelligence.",
+    "Natural language understanding is a subfield of artificial intelligence."
+]
+
+vectorizer = TfidfVectorizer(stop_words='english')
+tfidf = vectorizer.fit_transform(docs)
+
+tfidf_df = pd.DataFrame(tfidf.toarray(),
+                        columns=vectorizer.get_feature_names_out(),
+                        index=[f'Doc{i+1}' for i in range(4)])
+
+print("\nTF-IDF Matrix:\n", tfidf_df.round(3))

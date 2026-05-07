@@ -1,0 +1,53 @@
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 2: Load dataset
+df = pd.read_csv(r"C:\Users\RITESH\Downloads\academic_performance_dataset.csv")
+
+# Step 3: Check columns
+print("Columns:", df.columns)
+
+# Step 4: Missing values
+print("\nMissing Values:\n", df.isnull().sum())
+
+# Step 5: Fill missing values
+df['Math_Score'] = df['Math_Score'].fillna(df['Math_Score'].median())
+df['Science_Score'] = df['Science_Score'].fillna(df['Science_Score'].median())
+df['Attendance_Percentage'] = df['Attendance_Percentage'].fillna(df['Attendance_Percentage'].median())
+df['Final_Grade'] = df['Final_Grade'].fillna(df['Final_Grade'].mode()[0])
+
+# Step 6: Fix invalid values (Attendance > 100)
+df['Attendance_Percentage'] = df['Attendance_Percentage'].apply(lambda x: 100 if x > 100 else x)
+
+# Step 7: Boxplot before outlier removal
+df[['Math_Score','Science_Score','Attendance_Percentage']].plot(kind='box', title='Before Outliers')
+plt.show()
+
+# Step 8: Remove outliers using IQR
+for col in ['Math_Score','Science_Score','Attendance_Percentage']:
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+    df[col] = df[col].clip(Q1 - 1.5*IQR, Q3 + 1.5*IQR)
+
+# Step 9: Boxplot after outlier removal
+df[['Math_Score','Science_Score','Attendance_Percentage']].plot(kind='box', title='After Outliers')
+plt.show()
+
+# Step 10: Log transformation (on Math Score)
+print("\nSkewness before:", df['Math_Score'].skew())
+
+df['Math_Score_log'] = np.log(df['Math_Score'])
+
+print("Skewness after:", df['Math_Score_log'].skew())
+
+# Step 11: Histogram
+plt.hist(df['Math_Score'], bins=8)
+plt.title('Before Log')
+plt.show()
+
+plt.hist(df['Math_Score_log'], bins=8)
+plt.title('After Log')
+plt.show()

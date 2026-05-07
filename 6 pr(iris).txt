@@ -1,0 +1,62 @@
+# Step 1: Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import (confusion_matrix, accuracy_score,
+                             precision_score, recall_score, classification_report)
+
+# Step 2: Load dataset (LOCAL FILE)
+df = pd.read_csv(r"C:\Users\RITESH\Downloads\iris.csv")
+
+# Step 3: Check columns
+print("Columns:", df.columns)
+
+# Step 4: Split features and target
+X = df.drop('species', axis=1)
+y = df['species']
+
+# Step 5: Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# Step 6: Apply Naive Bayes
+model = GaussianNB()
+model.fit(X_train, y_train)
+
+# Step 7: Prediction
+y_pred = model.predict(X_test)
+
+# Step 8: Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+
+# Step 9: Heatmap
+classes = y.unique()
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+            xticklabels=classes,
+            yticklabels=classes)
+plt.title("Confusion Matrix - Naive Bayes")
+plt.show()
+
+# Step 10: TP, FP, TN, FN for each class
+print(f"\n{'Class':<20}{'TP':<6}{'FP':<6}{'TN':<6}{'FN':<6}")
+print("-"*42)
+
+for i, cls in enumerate(classes):
+    TP = cm[i, i]
+    FP = cm[:, i].sum() - TP
+    FN = cm[i, :].sum() - TP
+    TN = cm.sum() - TP - FP - FN
+    print(f"{cls:<20}{TP:<6}{FP:<6}{TN:<6}{FN:<6}")
+
+# Step 11: Metrics
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nAccuracy  :", round(accuracy,2))
+print("Error Rate:", round(1 - accuracy,2))
+print("Precision :", round(precision_score(y_test, y_pred, average='macro'),2))
+print("Recall    :", round(recall_score(y_test, y_pred, average='macro'),2))
+
+print("\nClassification Report:\n", classification_report(y_test, y_pred))

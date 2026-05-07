@@ -1,0 +1,33 @@
+# Step 1: Import required libraries
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler
+
+# Step 2: Load dataset (from local file)
+df = pd.read_csv(r"C:\Users\RITESH\Downloads\titanic.csv")   # make sure file is in same folder
+
+# Step 3: Basic information
+print("Shape of dataset:", df.shape)
+print("\nFirst 5 rows:\n", df.head())
+
+# Step 4: Check missing values
+print("\nMissing Values:\n", df.isnull().sum())
+
+# Step 5: Statistical summary
+print("\nDataset Description:\n", df.describe())
+
+# Step 6: Drop unnecessary columns
+df = df.drop(columns=['Sex'])
+
+# Step 7: Handle missing values
+df['Age'] = df['Age'].fillna(df['Age'].median())        # numerical
+df['Emb_1'] = df['Emb_1'].fillna(df['Emb_1'].mode()[0])  # categorical
+
+# Step 8: Normalize numerical columns
+scaler = MinMaxScaler()
+df[['Age', 'Fare']] = scaler.fit_transform(df[['Age', 'Fare']])
+
+# Step 9: Convert categorical to numerical
+df = pd.get_dummies(df, columns=['Emb_1'], drop_first=True)
+
+# Step 10: Final output
+print("\nFinal Dataset:\n", df.head())

@@ -1,0 +1,39 @@
+# Step 1: Import library
+import pandas as pd
+
+# Step 2: Load dataset
+df = pd.read_csv(r"C:\Users\RITESH\Downloads\Mall_Customers.csv")
+
+# Step 3: Check columns
+print("Columns:", df.columns)
+
+# Step 4: Create Age Groups
+def age_group(age):
+    if age < 20:
+        return 'Teen'
+    elif age < 35:
+        return 'Young'
+    elif age < 55:
+        return 'Middle'
+    else:
+        return 'Senior'
+
+df['Age_Group'] = df['Age'].apply(age_group)
+
+# Step 5: Grouping and aggregation (FIXED)
+grouped = df.groupby('Age_Group')[['Annual Income (k$)', 'Spending Score (1-100)']].agg(
+    ['mean', 'median', 'min', 'max', 'std']
+)
+
+print("\nGrouped Statistics:\n", grouped)
+
+# Optional: Flatten column names (for clean output)
+grouped.columns = ['_'.join(col) for col in grouped.columns]
+print("\nCleaned Output:\n", grouped)
+
+# Step 6: Store values as list
+category_list = df.groupby('Age_Group')['Annual Income (k$)'].apply(list)
+
+print("\nIncome values per group:")
+for group, values in category_list.items():
+    print(f"{group}: {values}")
